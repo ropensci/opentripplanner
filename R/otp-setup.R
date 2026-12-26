@@ -529,8 +529,12 @@ otp_check_java <- function(otp_version = 1.5) {
   } else {
     java_version <- java_version[1]
     java_version <- strsplit(java_version, "\"")[[1]][2]
-    java_version <- strsplit(java_version, "\\.")[[1]][1:2]
-    java_version <- as.numeric(paste0(java_version[1], ".", java_version[2]))
+    java_version <- strsplit(java_version, "\\.")[[1]]
+    if (length(java_version) >= 2) {
+      java_version <- as.numeric(paste0(java_version[1], ".", java_version[2]))
+    } else {
+      java_version <- as.numeric(java_version[1])
+    }
     if (is.na(java_version)) {
       warning("R is unable to tell what version of Java you have")
       return(FALSE)
@@ -547,7 +551,7 @@ otp_check_java <- function(otp_version = 1.5) {
         return(FALSE)
       }
 
-      if (java_version == 17) {
+      if (java_version >= 17) {
         warning("You have OTP 1.x but the version of Java for OTP 2.2+")
         return(FALSE)
       }
@@ -567,7 +571,7 @@ otp_check_java <- function(otp_version = 1.5) {
         return(TRUE)
       }
 
-      if (java_version == 17) {
+      if (java_version >= 17) {
         warning("You have OTP 2.0 or 2.1 but the version of Java for OTP 2.2+")
         return(FALSE)
       }
@@ -587,12 +591,12 @@ otp_check_java <- function(otp_version = 1.5) {
         return(FALSE)
       }
 
-      if (java_version == 17) {
+      if (java_version >= 17) {
         message("You have the correct version of Java for OTP 2.2+")
         return(TRUE)
       }
 
-      warning("OTP 2.2+ requires Java version 17 you have version ", java_version)
+      warning("OTP 2.2+ requires Java version 17 or higher, you have version ", java_version)
       return(FALSE)
     }
 
