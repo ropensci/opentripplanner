@@ -162,6 +162,65 @@ test_that("test otp_check_java", {
   expect_true(class(r1) == "logical")
 })
 
+test_that("otp_check_java accepts Java 17+ for OTP 2.2+ and rejects older versions", {
+  mock_java <- function(ver_str) {
+    function(...) paste0('openjdk version "', ver_str, '"')
+  }
+
+  testthat::with_mocked_bindings(
+    system2 = mock_java("19.0.2"),
+    .package = "base",
+    {
+      expect_true(otp_check_java(otp_version = 2.2))
+      expect_true(otp_check_java(otp_version = 2.4))
+      expect_warning(expect_false(otp_check_java(otp_version = 1.5)), "OTP 2.2\\+")
+      expect_warning(expect_false(otp_check_java(otp_version = 2.0)), "OTP 2.2\\+")
+    }
+  )
+
+  testthat::with_mocked_bindings(
+    system2 = mock_java("21"),
+    .package = "base",
+    {
+      expect_true(otp_check_java(otp_version = 2.2))
+    }
+  )
+
+  testthat::with_mocked_bindings(
+    system2 = mock_java("17"),
+    .package = "base",
+    {
+      expect_true(otp_check_java(otp_version = 2.2))
+    }
+  )
+
+  testthat::with_mocked_bindings(
+    system2 = mock_java("16.0.2"),
+    .package = "base",
+    {
+      expect_warning(expect_false(otp_check_java(otp_version = 2.2)), "Java version 17 or higher")
+    }
+  )
+
+  testthat::with_mocked_bindings(
+    system2 = mock_java("11.0.21"),
+    .package = "base",
+    {
+      expect_warning(expect_false(otp_check_java(otp_version = 2.2)), "OTP 2.0 or 2.1")
+      expect_true(otp_check_java(otp_version = 2.0))
+    }
+  )
+
+  testthat::with_mocked_bindings(
+    system2 = mock_java("1.8.0_392"),
+    .package = "base",
+    {
+      expect_warning(expect_false(otp_check_java(otp_version = 2.2)), "OTP 1.x")
+      expect_true(otp_check_java(otp_version = 1.5))
+    }
+  )
+})
+
 
 
 
